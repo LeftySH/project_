@@ -32,10 +32,23 @@ body {
   overflow: hidden;
 }
 
+html,
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+::selection {
+  background: transparent;
+}
+
 button,
 a {
   font: inherit;
   color: inherit;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 button {
@@ -44,9 +57,12 @@ button {
   cursor: pointer;
 }
 
-img {
+img,
+svg,
+canvas {
   user-select: none;
   -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 /* ---------- рабочий стол ---------- */
@@ -439,15 +455,192 @@ img {
   color: var(--ink);
 }
 
-/* ---------- окно проекта ---------- */
+/* ---------- страница проекта (терминал) ---------- */
 
-.viewer__img {
-  flex: none;
+.win__crumb {
+  font-weight: 700;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.win__crumb:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.win__sep {
+  white-space: pre;
+}
+
+.pj {
+  padding-right: 3px;
+  padding-bottom: 12px;
+  font-size: 13px;
+  line-height: 15px;
+}
+
+.pj__cover {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   background: var(--bg);
+}
+
+.pj__text {
+  padding: 10px 9px 0;
+  margin-top: 3px;
+}
+
+.pj__text > * + * {
+  margin-top: 13px;
+}
+
+.pj__cmd {
+  color: var(--light);
+  white-space: nowrap;
+}
+
+.pj__ps {
+  color: var(--green);
+}
+
+.pj__box {
+  text-align: center;
+}
+
+.pj__rule {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 9px;
+  color: #5d5d5d;
+}
+
+.pj__title {
+  display: block;
+  margin: 5px 18px;
+  font-weight: 400;
+  color: var(--light);
+}
+
+.pj__meta {
+  padding: 0 27px 0 9px;
+  font: inherit;
+  white-space: pre-wrap;
+  color: #a5a5a5;
+}
+
+.pj__idea,
+.pj__notes {
+  padding: 0 27px 0 9px;
+}
+
+.pj__idea {
+  color: var(--text);
+}
+
+.pj__idea p + p {
+  margin-top: 15px;
+}
+
+.pj__notes {
+  color: #8a8a8a;
+}
+
+.pj__screens {
+  display: block;
+  width: calc(100% + 9px);
+  height: auto;
+}
+
+/* вращающийся ASCII-арт — строго по центру окна */
+.ascii {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  perspective: 700px;
+  overflow: hidden;
+}
+
+.ascii__art {
+  font-family: inherit;
+  font-size: 8px;
+  line-height: 11px;
+  white-space: pre;
+  text-align: center;
+  color: #bebebe;
+  transform-style: preserve-3d;
+  animation: ascii-spin 9s linear infinite;
+}
+
+@keyframes ascii-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascii__art {
+    animation: none;
+  }
+}
+
+/* ---------- кролик и кроличий дождь ---------- */
+
+.rabbit {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 6px 7px;
+  line-height: 0;
+  vertical-align: -9px;
+  cursor: pointer;
+}
+
+.rabbit__img {
+  display: block;
+}
+
+.rabbit__img.is-hop {
+  animation: rabbit-hop 0.28s ease-out;
+}
+
+@keyframes rabbit-hop {
+  40% {
+    transform: translateY(-5px) rotate(-12deg);
+  }
+}
+
+.rain {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rain__r {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  width: var(--s);
+  height: auto;
+  animation: rain var(--d) cubic-bezier(0.32, 0.08, 0.7, 0.9) var(--w) both;
+}
+
+@keyframes rain {
+  from {
+    transform: translate(0, -14vh) rotate(0deg);
+  }
+  to {
+    transform: translate(var(--dx), 112vh) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain {
+    display: none;
+  }
 }
 
 /* ---------- телефон ---------- */
@@ -501,7 +694,8 @@ img {
 }
 
 .stack .win--viewer {
-  flex: none;
+  flex: 1 1 0;
+  min-height: 200px;
 }
 
 @media (prefers-reduced-motion: reduce) {

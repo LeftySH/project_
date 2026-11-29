@@ -1,5 +1,4 @@
-import thumbOff from '../assets/icons/thumb-off.svg';
-import thumbOn from '../assets/icons/thumb-on.svg';
+import { fileOff as thumbOff, fileOn as thumbOn } from '../icons.js';
 import { projects } from '../data.js';
 import ScrollArea from './ScrollArea.jsx';
 
@@ -17,7 +16,7 @@ export default function ProjectsBody({ selectedId, onSelect }) {
             return (
               <li key={p.id}>
                 <button type="button" className={`prow${sel ? ' is-sel' : ''}`} onClick={() => onSelect(p.id)}>
-                  <img src={sel ? thumbOn : thumbOff} width="43" height="43" alt="" draggable="false" />
+                  <img src={sel ? thumbOn : thumbOff} width="33.26" height="43" alt="" draggable="false" />
                   <span className="prow__text">
                     <span className="prow__name">{p.file}</span>
                     <span className="prow__tag">{p.tag}</span>

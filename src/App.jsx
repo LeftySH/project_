@@ -4,18 +4,12 @@ import DesktopIcon from './components/DesktopIcon.jsx';
 import AboutBody from './components/AboutBody.jsx';
 import ContactsBody from './components/ContactsBody.jsx';
 import ProjectsBody from './components/ProjectsBody.jsx';
-import ViewerBody from './components/ViewerBody.jsx';
+import ProjectBody from './components/ProjectBody.jsx';
 import { projects } from './data.js';
 import { useMedia } from './hooks.js';
+import { aboutOff, aboutOn, contactsOff, contactsOn, projectsOff, projectsOn } from './icons.js';
 import TvIntro from './components/TvIntro.jsx';
 
-import aboutOff from './assets/icons/about-off.svg';
-import aboutOn from './assets/icons/about-on.svg';
-import contactsOff from './assets/icons/contacts-off.svg';
-import contactsOn from './assets/icons/contacts-on.svg';
-import projectsOff from './assets/icons/projects-off.svg';
-import projectsOn from './assets/icons/projects-on.svg';
-import openIcon from './assets/icons/open.svg';
 
 // Размеры и положение окон взяты из макета 1920x1080 (Frame 155)
 const DESIGN_W = 1920;
@@ -25,13 +19,13 @@ const WINDOWS = {
   about: { title: 'ABOUT ME', x: 590, y: 589, w: 740, h: 460 },
   contacts: { title: 'CONTACTS', x: 390, y: 908, w: 292, h: 81 },
   projects: { title: 'MY PROJECTS', x: 1254, y: 106, w: 529, h: 438 },
-  viewer: { x: 506, y: 58, w: 598, h: 378 },
+  viewer: { x: 506, y: 48, w: 386, h: 530 },
 };
 
 const ICONS = {
   about: { x: 50, y: 50, size: [93, 73], label: 'about me.txt', off: aboutOff, on: aboutOn },
   contacts: { x: 175, y: 50, size: [93, 73], label: 'contacts.txt', off: contactsOff, on: contactsOn },
-  projects: { x: 289, y: 55, size: [115, 68], label: 'my projects.txt', off: projectsOff, on: projectsOn },
+  projects: { x: 303, y: 55, size: [86, 68], label: 'my projects', off: projectsOff, on: projectsOn },
 };
 
 // минимальные размеры окон при изменении размера
@@ -39,7 +33,7 @@ const MIN = {
   about: { w: 300, h: 160 },
   contacts: { w: 200, h: 70 },
   projects: { w: 320, h: 200 },
-  viewer: { w: 340, h: 0 },
+  viewer: { w: 300, h: 200 },
 };
 
 const DESKTOP_OPEN = { about: true, contacts: true, projects: true, viewer: true };
@@ -107,7 +101,7 @@ export default function App() {
   // порядок слоёв: последний элемент лежит сверху
   const [order, setOrder] = useState(['about', 'viewer', 'projects', 'contacts']);
   const [activeState, setActive] = useState('about');
-  const [currentId, setCurrentId] = useState(projects[0].id);
+  const [currentId, setCurrentId] = useState('disk');
   const suppressClick = useRef(false);
   // заставка не показывается, если в системе включено «уменьшить анимацию»
   const [intro, setIntro] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -152,8 +146,8 @@ export default function App() {
   const openWin = useCallback(
     (id) => {
       setOpen((prev) => {
-        if (isDesktop || id === 'viewer') return { ...prev, [id]: true };
-        // на телефоне about / contacts / projects открываются по одному
+        if (isDesktop) return { ...prev, [id]: true };
+        // на телефоне about / contacts / projects / страница проекта открываются по одному
         return { about: false, contacts: false, projects: false, viewer: false, [id]: true };
       });
       focus(id);
@@ -166,6 +160,8 @@ export default function App() {
       setOpen((prev) => {
         const next = { ...prev, [id]: false };
         if (!isDesktop && id === 'projects') next.viewer = false;
+        // на телефоне закрытие страницы проекта возвращает к списку
+        if (!isDesktop && id === 'viewer') next.projects = true;
         return next;
       });
     },
@@ -198,7 +194,6 @@ export default function App() {
     e.preventDefault();
     const start = { ...pos[id], ...size[id] };
     const min = MIN[id];
-    const fixedHeight = id === 'viewer'; // высота окна проекта считается от ширины
     beginDrag(e, (dx, dy) => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -215,7 +210,7 @@ export default function App() {
         h += y;
         y = 0;
       }
-      setSize((s) => ({ ...s, [id]: { w, h: fixedHeight ? s[id].h : h } }));
+      setSize((s) => ({ ...s, [id]: { w, h } }));
       setPos((p) => ({ ...p, [id]: { x, y } }));
     });
   };
@@ -252,14 +247,14 @@ export default function App() {
     onActivate: () => focus(id),
     onClose: () => closeWin(id),
     onBarPointerDown: onBarPointerDown(id),
-    resizeDirs: isDesktop ? (id === 'viewer' ? ['e', 'w'] : ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) : null,
+    resizeDirs: isDesktop ? ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] : null,
     onResizeDown: (dir) => onResizeDown(id, dir),
     style: isDesktop
       ? {
           left: pos[id].x,
           top: pos[id].y,
           width: size[id].w,
-          height: id === 'viewer' ? undefined : size[id].h,
+          height: size[id].h,
           zIndex: 10 + order.indexOf(id),
         }
       : { zIndex: 10 + order.indexOf(id) },
@@ -268,10 +263,6 @@ export default function App() {
   const onSelectProject = (id) => {
     setCurrentId(id);
     openWin('viewer');
-  };
-
-  const goToProject = (e) => {
-    if (!current.url) e.preventDefault();
   };
 
   // на телефоне окна лежат в одной колонке, на десктопе — свободно по экрану
@@ -325,21 +316,18 @@ export default function App() {
       {open.viewer && (
         <Window
           {...winProps('viewer')}
-          title={current.file.toUpperCase()}
-          tools={
-            <a
-              className="win__btn win__go"
-              href={current.url || '#'}
-              onClick={goToProject}
-              target={current.url ? '_blank' : undefined}
-              rel={current.url ? 'noopener noreferrer' : undefined}
-              aria-label={`Go to project ${current.file}`}
-            >
-              <img src={openIcon} width="102" height="18" alt="" draggable="false" />
-            </a>
+          title={`MY PROJECTS / ${current.file.toUpperCase()}`}
+          titleNode={
+            <>
+              <button type="button" className="win__crumb" onClick={() => openWin('projects')}>
+                MY PROJECTS
+              </button>
+              <span className="win__sep"> / </span>
+              {current.file.toUpperCase()}
+            </>
           }
         >
-          <ViewerBody project={current} />
+          <ProjectBody project={current} />
         </Window>
       )}
       </Stack>

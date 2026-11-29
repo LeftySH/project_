@@ -1,8 +1,9 @@
-import closeIcon from '../assets/icons/close.svg';
+import { closeIcon } from '../icons.js';
 
 export default function Window({
   id,
   title,
+  titleNode,
   dim,
   style,
   onBarPointerDown,
@@ -16,7 +17,7 @@ export default function Window({
   return (
     <section className={`win win--${id}${dim ? ' is-dim' : ''}`} style={style} aria-label={title} onPointerDownCapture={onActivate}>
       <header className="win__bar" onPointerDown={onBarPointerDown}>
-        <h2 className="win__title">{title}</h2>
+        <h2 className="win__title">{titleNode ?? title}</h2>
         <div className="win__tools">
           {tools}
           <button type="button" className="win__btn" onClick={onClose} aria-label={`Close ${title}`}>
