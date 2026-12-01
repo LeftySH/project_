@@ -1,6 +1,5 @@
 import { useAge } from '../hooks.js';
 import ScrollArea from './ScrollArea.jsx';
-import RabbitEgg from './RabbitEgg.jsx';
 
 function Skill({ name, level }) {
   return (
@@ -22,7 +21,6 @@ export default function AboutBody() {
     <div className="about">
       <p className="about__name">
         LeftySH<span className="cursor" aria-hidden="true" />
-        <RabbitEgg />
       </p>
       <p className="about__age">{age} years.</p>
       <p className="about__place">Russia, Novosibirsk</p>

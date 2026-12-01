@@ -21,7 +21,7 @@ const meta = (year) => [
   ['role', 'UI/UX design'],
   ['tools', 'Figma'],
   ['year', String(year)],
-  ['status', '[done]'],
+  ['status', '[DONE]'],
 ];
 
 // Порядок как в списке макета: сверху вниз 04, 03, 02, 01.
@@ -56,7 +56,7 @@ export const projects = [
     heading: 'DISK — a mobile music player',
     meta: meta(2026),
     idea: [
-      'I like the strict, dark presentation of Spotify and the soft, large covers of Apple Music.. I decided to combine them in one player and make it my own. The main element is a disk. On the main page, it serves as the trademark and the cover of the endless playlist “My DISK”.',
+      'I like the strict, dark presentation of Spotify and the soft, large covers of Apple Music. I decided to combine them in one player and make it my own. The main element is a disk. On the main page, it serves as the trademark and the cover of the endless playlist “My DISK”.',
     ],
     notes: ['> We ended up with a player that’s recognizable from the first screen.', '> Next: PLAYLISTS.'],
     ascii: ASCII.disk,

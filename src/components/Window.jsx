@@ -1,4 +1,5 @@
-import { closeIcon } from '../icons.js';
+import { icons } from '../icons.js';
+import SvgIcon from './SvgIcon.jsx';
 
 export default function Window({
   id,
@@ -21,7 +22,7 @@ export default function Window({
         <div className="win__tools">
           {tools}
           <button type="button" className="win__btn" onClick={onClose} aria-label={`Close ${title}`}>
-            <img src={closeIcon} width="18" height="18" alt="" draggable="false" />
+            <SvgIcon icon={icons.close} />
           </button>
         </div>
       </header>

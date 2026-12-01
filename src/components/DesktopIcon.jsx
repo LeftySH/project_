@@ -1,4 +1,6 @@
-export default function DesktopIcon({ id, label, on, off, isOn, dim, style, size, onClick, onPointerDown }) {
+import SvgIcon from './SvgIcon.jsx';
+
+export default function DesktopIcon({ id, label, on, off, isOn, dim, style, onClick, onPointerDown }) {
   return (
     <button
       type="button"
@@ -9,7 +11,7 @@ export default function DesktopIcon({ id, label, on, off, isOn, dim, style, size
       aria-label={`Open ${label}`}
       aria-pressed={isOn}
     >
-      <img src={isOn ? on : off} width={size[0]} height={size[1]} alt="" draggable="false" />
+      <SvgIcon icon={isOn ? on : off} />
     </button>
   );
 }

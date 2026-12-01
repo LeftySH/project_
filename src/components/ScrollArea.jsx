@@ -1,11 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-const Chevron = ({ down }) => (
-  <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true" style={down ? { transform: 'scaleY(-1)' } : undefined}>
-    <path d="M0.7 6.2 5.5 1.4 10.3 6.2" fill="none" stroke="#0d0d0d" strokeWidth="1.3" />
-  </svg>
-);
-
 // Область с прокруткой и своим ползунком (как в макете).
 // always — ползунок виден всегда (если контента мало, он закрашен целиком),
 // иначе он появляется только когда содержимое не помещается.
@@ -98,9 +92,7 @@ export default function ScrollArea({ always = false, children }) {
       </div>
       {show && (
         <div className="sb" aria-hidden="true">
-          <span className="sb__btn" onPointerDown={hold(-1)}>
-            <Chevron />
-          </span>
+          <span className="sb__btn sb__btn--up" onPointerDown={hold(-1)} />
           <div className="sb__track" ref={track} onPointerDown={onTrackDown}>
             <span
               className="sb__thumb"
@@ -109,9 +101,7 @@ export default function ScrollArea({ always = false, children }) {
               onPointerDown={onThumbDown}
             />
           </div>
-          <span className="sb__btn" onPointerDown={hold(1)}>
-            <Chevron down />
-          </span>
+          <span className="sb__btn sb__btn--down" onPointerDown={hold(1)} />
         </div>
       )}
     </div>

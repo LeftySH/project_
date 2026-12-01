@@ -81,7 +81,7 @@ canvas {
 
 .brand {
   position: absolute;
-  left: 50%;
+  left: calc(50% - 2px);
   top: 47.1%;
   transform: translateX(-50%);
   pointer-events: none;
@@ -90,10 +90,10 @@ canvas {
 
 .brand__title {
   font-size: 36px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   letter-spacing: -0.09em;
-  color: #e6e6e6;
+  color: #d8d8d8;
   white-space: nowrap;
 }
 
@@ -101,7 +101,7 @@ canvas {
   margin-top: 8px;
   font-size: 13px;
   line-height: 1;
-  color: #2a2a2a;
+  color: #2f2f2f;
   white-space: nowrap;
 }
 
@@ -116,7 +116,9 @@ canvas {
   -webkit-tap-highlight-color: transparent;
 }
 
-.icon img {
+.icon canvas,
+.win__btn canvas,
+.prow canvas {
   display: block;
 }
 
@@ -175,6 +177,9 @@ canvas {
 }
 
 .win__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 14.6px;
   font-weight: 700;
   line-height: 1;
@@ -194,9 +199,6 @@ canvas {
   cursor: pointer;
 }
 
-.win__btn img {
-  display: block;
-}
 
 .win__btn:focus-visible {
   outline: 1px dashed var(--ink);
@@ -250,12 +252,27 @@ canvas {
 }
 
 .sb__btn {
+  position: relative;
   flex: none;
-  display: grid;
-  place-items: center;
   height: 19px;
   background: #e1e1e1;
   cursor: pointer;
+}
+
+.sb__btn::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-left: 1.4px solid #0d0d0d;
+  border-top: 1.4px solid #0d0d0d;
+  transform: translate(-50%, -30%) rotate(45deg);
+}
+
+.sb__btn--down::before {
+  transform: translate(-50%, -70%) rotate(225deg);
 }
 
 .sb__track {
@@ -391,13 +408,14 @@ canvas {
   justify-content: space-between;
   align-items: center;
   height: 24px;
-  padding: 0 40px 0 60px;
+  padding: 0 38px 0 58px;
   font-size: 13px;
   line-height: 1;
   text-transform: uppercase;
   color: var(--light);
   background: repeating-conic-gradient(#383838 0 25%, #0e0e0e 0 50%) 0 0 / 4px 4px;
-  border-bottom: 2px solid #e1e1e1;
+  border: 2px solid #e1e1e1;
+  border-top: 0;
 }
 
 .plist__rows {
@@ -415,7 +433,7 @@ canvas {
   text-align: left;
 }
 
-.prow img {
+.prow canvas {
   flex: none;
 }
 
@@ -501,7 +519,8 @@ canvas {
   white-space: nowrap;
 }
 
-.pj__ps {
+/* [DONE] — единственный зелёный элемент на странице проекта */
+.pj__done {
   color: var(--green);
 }
 
@@ -526,8 +545,7 @@ canvas {
 
 .pj__meta {
   padding: 0 27px 0 9px;
-  font: inherit;
-  white-space: pre-wrap;
+  white-space: pre;
   color: #a5a5a5;
 }
 
@@ -559,7 +577,6 @@ canvas {
   display: flex;
   justify-content: center;
   margin-top: 20px;
-  perspective: 700px;
   overflow: hidden;
 }
 
@@ -570,36 +587,24 @@ canvas {
   white-space: pre;
   text-align: center;
   color: #bebebe;
-  transform-style: preserve-3d;
-  animation: ascii-spin 9s linear infinite;
-}
-
-@keyframes ascii-spin {
-  to {
-    transform: rotateY(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ascii__art {
-    animation: none;
-  }
 }
 
 /* ---------- кролик и кроличий дождь ---------- */
 
 .rabbit {
   display: inline-block;
-  margin-left: 6px;
-  padding: 6px 7px;
+  margin-left: 1px;
+  padding: 6px 7px 6px 1px;
   line-height: 0;
-  vertical-align: -9px;
+  vertical-align: -6px;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .rabbit__img {
   display: block;
 }
+
 
 .rabbit__img.is-hop {
   animation: rabbit-hop 0.28s ease-out;
@@ -663,6 +668,11 @@ canvas {
   transform: translateX(-50%);
 }
 
+/* на телефоне заголовок чуть выше, как в макете */
+[data-mode='mobile'] .brand {
+  top: calc(47.1% - 4px);
+}
+
 /* окна лежат в одной колонке под иконками */
 .stack {
   position: absolute;
@@ -693,10 +703,6 @@ canvas {
   min-height: 150px;
 }
 
-.stack .win--viewer {
-  flex: 1 1 0;
-  min-height: 200px;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .cursor {
@@ -724,7 +730,12 @@ canvas {
 /* ---------- иконки в заголовке неактивного окна тоже приглушаются ---------- */
 
 .win.is-dim .win__tools {
-  opacity: 0.62;
+  filter: brightness(0.55);
+}
+
+.win__btn.is-off {
+  filter: brightness(0.4);
+  cursor: default;
 }
 
 /* ---------- изменение размера окон ---------- */
@@ -770,11 +781,6 @@ canvas {
 .win__rs--nw { top: -2px; left: -2px; cursor: nwse-resize; }
 .win__rs--se { bottom: -2px; right: -2px; cursor: nwse-resize; }
 
-.win--viewer .win__rs--e,
-.win--viewer .win__rs--w {
-  top: 0;
-  bottom: 0;
-}
 
 /* ---------- заставка включения телевизора (поверх сайта) ---------- */
 

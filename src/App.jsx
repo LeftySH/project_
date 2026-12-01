@@ -5,9 +5,11 @@ import AboutBody from './components/AboutBody.jsx';
 import ContactsBody from './components/ContactsBody.jsx';
 import ProjectsBody from './components/ProjectsBody.jsx';
 import ProjectBody from './components/ProjectBody.jsx';
+import NavButtons from './components/NavButtons.jsx';
+import RabbitEgg from './components/RabbitEgg.jsx';
 import { projects } from './data.js';
 import { useMedia } from './hooks.js';
-import { aboutOff, aboutOn, contactsOff, contactsOn, projectsOff, projectsOn } from './icons.js';
+import { icons } from './icons.js';
 import TvIntro from './components/TvIntro.jsx';
 
 
@@ -19,13 +21,12 @@ const WINDOWS = {
   about: { title: 'ABOUT ME', x: 590, y: 589, w: 740, h: 460 },
   contacts: { title: 'CONTACTS', x: 390, y: 908, w: 292, h: 81 },
   projects: { title: 'MY PROJECTS', x: 1254, y: 106, w: 529, h: 438 },
-  viewer: { x: 506, y: 48, w: 386, h: 530 },
 };
 
 const ICONS = {
-  about: { x: 50, y: 50, size: [93, 73], label: 'about me.txt', off: aboutOff, on: aboutOn },
-  contacts: { x: 175, y: 50, size: [93, 73], label: 'contacts.txt', off: contactsOff, on: contactsOn },
-  projects: { x: 303, y: 55, size: [86, 68], label: 'my projects', off: projectsOff, on: projectsOn },
+  about: { x: 50, y: 50, size: [93, 73], label: 'about me.txt', off: icons.aboutOff, on: icons.aboutOn },
+  contacts: { x: 175, y: 50, size: [93, 73], label: 'contacts.txt', off: icons.contactsOff, on: icons.contactsOn },
+  projects: { x: 303, y: 55, size: [86, 68], label: 'my projects', off: icons.projectsOff, on: icons.projectsOn },
 };
 
 // минимальные размеры окон при изменении размера
@@ -33,11 +34,10 @@ const MIN = {
   about: { w: 300, h: 160 },
   contacts: { w: 200, h: 70 },
   projects: { w: 320, h: 200 },
-  viewer: { w: 300, h: 200 },
 };
 
-const DESKTOP_OPEN = { about: true, contacts: true, projects: true, viewer: true };
-const MOBILE_OPEN = { about: true, contacts: false, projects: false, viewer: false };
+const DESKTOP_OPEN = { about: true, contacts: true, projects: true };
+const MOBILE_OPEN = { about: true, contacts: false, projects: false };
 const MOBILE_MQ = '(min-width: 768px)';
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), Math.max(min, max));
@@ -99,14 +99,24 @@ export default function App() {
   sizeRef.current = size;
   const [iconPos, setIconPos] = useState(startIconPositions);
   // порядок слоёв: последний элемент лежит сверху
-  const [order, setOrder] = useState(['about', 'viewer', 'projects', 'contacts']);
+  const [order, setOrder] = useState(['about', 'projects', 'contacts']);
   const [activeState, setActive] = useState('about');
-  const [currentId, setCurrentId] = useState('disk');
+  // клик по пустому месту рабочего стола: все окна светятся как активные
+  const [allActive, setAllActive] = useState(false);
+  // история окна проектов: список или страница проекта; кнопки назад/вперёд ходят по ней
+  const [nav, setNav] = useState({ stack: ['list'], i: 0 });
   const suppressClick = useRef(false);
   // заставка не показывается, если в системе включено «уменьшить анимацию»
   const [intro, setIntro] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  const current = projects.find((p) => p.id === currentId) || projects[0];
+  const view = nav.stack[nav.i];
+  const current = projects.find((p) => p.id === view);
+  const canBack = nav.i > 0;
+  const canForward = nav.i < nav.stack.length - 1;
+  const goTo = (v) =>
+    setNav(({ stack, i }) => (stack[i] === v ? { stack, i } : { stack: [...stack.slice(0, i + 1), v], i: i + 1 }));
+  const goBack = () => setNav((n) => (n.i > 0 ? { ...n, i: n.i - 1 } : n));
+  const goForward = () => setNav((n) => (n.i < n.stack.length - 1 ? { ...n, i: n.i + 1 } : n));
   const topOpen = [...order].reverse().find((id) => open[id]);
   const activeId = open[activeState] ? activeState : topOpen;
 
@@ -139,6 +149,7 @@ export default function App() {
   }, []);
 
   const focus = useCallback((id) => {
+    setAllActive(false);
     setActive(id);
     setOrder((o) => (o[o.length - 1] === id ? o : [...o.filter((x) => x !== id), id]));
   }, []);
@@ -147,8 +158,8 @@ export default function App() {
     (id) => {
       setOpen((prev) => {
         if (isDesktop) return { ...prev, [id]: true };
-        // на телефоне about / contacts / projects / страница проекта открываются по одному
-        return { about: false, contacts: false, projects: false, viewer: false, [id]: true };
+        // на телефоне about / contacts / projects открываются по одному
+        return { about: false, contacts: false, projects: false, [id]: true };
       });
       focus(id);
     },
@@ -157,15 +168,9 @@ export default function App() {
 
   const closeWin = useCallback(
     (id) => {
-      setOpen((prev) => {
-        const next = { ...prev, [id]: false };
-        if (!isDesktop && id === 'projects') next.viewer = false;
-        // на телефоне закрытие страницы проекта возвращает к списку
-        if (!isDesktop && id === 'viewer') next.projects = true;
-        return next;
-      });
+      setOpen((prev) => ({ ...prev, [id]: false }));
     },
-    [isDesktop],
+    [],
   );
 
   useEffect(() => {
@@ -243,7 +248,7 @@ export default function App() {
 
   const winProps = (id) => ({
     id,
-    dim: isDesktop && activeId !== id,
+    dim: isDesktop && !allActive && activeId !== id,
     onActivate: () => focus(id),
     onClose: () => closeWin(id),
     onBarPointerDown: onBarPointerDown(id),
@@ -260,11 +265,6 @@ export default function App() {
       : { zIndex: 10 + order.indexOf(id) },
   });
 
-  const onSelectProject = (id) => {
-    setCurrentId(id);
-    openWin('viewer');
-  };
-
   // на телефоне окна лежат в одной колонке, на десктопе — свободно по экрану
   const Stack = isDesktop ? Fragment : 'div';
   const stackProps = isDesktop ? {} : { className: 'stack' };
@@ -272,10 +272,19 @@ export default function App() {
   return (
     <>
     {intro && <TvIntro onDone={() => setIntro(false)} />}
-    <main className="desktop" data-mode={isDesktop ? 'desktop' : 'mobile'} data-viewer={open.viewer ? 'on' : 'off'}>
+    <main
+      className="desktop"
+      data-mode={isDesktop ? 'desktop' : 'mobile'}
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) setAllActive(true);
+      }}
+    >
       <div className="brand">
         <h1 className="brand__title">Project_</h1>
-        <p className="brand__aka">aka LeftySH</p>
+        <p className="brand__aka">
+          aka LeftySH
+          <RabbitEgg />
+        </p>
       </div>
 
       {Object.entries(ICONS).map(([id, d]) => (
@@ -285,9 +294,8 @@ export default function App() {
           label={d.label}
           on={d.on}
           off={d.off}
-          size={d.size}
           isOn={open[id]}
-          dim={isDesktop && open[id] && activeId !== id}
+          dim={isDesktop && open[id] && !allActive && activeId !== id}
           style={isDesktop ? { left: iconPos[id].x, top: iconPos[id].y } : undefined}
           onPointerDown={onIconPointerDown(id)}
           onClick={onIconClick(id)}
@@ -308,26 +316,23 @@ export default function App() {
       )}
 
       {open.projects && (
-        <Window {...winProps('projects')} title={WINDOWS.projects.title}>
-          <ProjectsBody selectedId={open.viewer ? current.id : null} onSelect={onSelectProject} />
-        </Window>
-      )}
-
-      {open.viewer && (
         <Window
-          {...winProps('viewer')}
-          title={`MY PROJECTS / ${current.file.toUpperCase()}`}
+          {...winProps('projects')}
+          title={current ? `MY PROJECTS / ${current.file.toUpperCase()}` : WINDOWS.projects.title}
           titleNode={
-            <>
-              <button type="button" className="win__crumb" onClick={() => openWin('projects')}>
-                MY PROJECTS
-              </button>
-              <span className="win__sep"> / </span>
-              {current.file.toUpperCase()}
-            </>
+            current ? (
+              <>
+                <button type="button" className="win__crumb" onClick={() => goTo('list')}>
+                  MY PROJECTS
+                </button>
+                <span className="win__sep"> / </span>
+                {current.file.toUpperCase()}
+              </>
+            ) : null
           }
+          tools={<NavButtons canBack={canBack} canForward={canForward} onBack={goBack} onForward={goForward} />}
         >
-          <ProjectBody project={current} />
+          {current ? <ProjectBody project={current} /> : <ProjectsBody onSelect={goTo} />}
         </Window>
       )}
       </Stack>

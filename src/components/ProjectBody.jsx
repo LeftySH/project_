@@ -1,14 +1,14 @@
 import AsciiSpin from './AsciiSpin.jsx';
 import ScrollArea from './ScrollArea.jsx';
 
-const Cmd = ({ children }) => (
-  <p className="pj__cmd">
-    <span className="pj__ps">$</span> {children}
-  </p>
-);
+const Cmd = ({ children }) => <p className="pj__cmd">$ {children}</p>;
 
-// строка вида "tools ...... Figma" с выравниванием по 13 символам
-const metaLine = ([key, value]) => `${key} ${'.'.repeat(Math.max(2, 11 - key.length))} ${value}`;
+// строка вида "tools ...... Figma" с выравниванием по 13 символам; [DONE] — зелёным
+const MetaLine = ({ k, v }) => (
+  <div>
+    {k} {'.'.repeat(Math.max(2, 11 - k.length))} {v === '[DONE]' ? <span className="pj__done">[DONE]</span> : v}
+  </div>
+);
 
 // Страница проекта в стиле терминала: обложка, описание, экраны, заметки, ASCII-арт.
 export default function ProjectBody({ project: p }) {
@@ -22,15 +22,19 @@ export default function ProjectBody({ project: p }) {
 
           <div className="pj__box">
             <span className="pj__rule" aria-hidden="true">
-              {'═'.repeat(60)}
+              {'═'.repeat(400)}
             </span>
             <strong className="pj__title">{p.heading}</strong>
             <span className="pj__rule" aria-hidden="true">
-              {'═'.repeat(60)}
+              {'═'.repeat(400)}
             </span>
           </div>
 
-          <pre className="pj__meta">{p.meta.map(metaLine).join('\n')}</pre>
+          <div className="pj__meta">
+            {p.meta.map(([k, v]) => (
+              <MetaLine key={k} k={k} v={v} />
+            ))}
+          </div>
 
           <Cmd>cat idea.txt</Cmd>
           <div className="pj__idea">

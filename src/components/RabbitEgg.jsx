@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { rabbit, rabbitBright } from '../icons.js';
+import { icons } from '../icons.js';
+import SvgIcon from './SvgIcon.jsx';
 
 const CLICKS = 10; // сколько кликов нужно
 const RAIN_MS = 7000; // сколько длится кроличий дождь
@@ -30,12 +31,11 @@ function Rain({ onDone }) {
   return createPortal(
     <div className="rain" aria-hidden="true">
       {items.map((r, i) => (
-        <img
+        <SvgIcon
           key={i}
+          icon={icons.rabbitBright}
           className="rain__r"
-          src={rabbitBright}
-          alt=""
-          draggable="false"
+          fluid
           style={{ '--x': `${r.x}vw`, '--s': `${r.size}px`, '--d': `${r.dur}s`, '--w': `${r.delay}s`, '--r': `${r.rot}deg`, '--dx': `${r.drift}vw` }}
         />
       ))}
@@ -64,7 +64,7 @@ export default function RabbitEgg() {
   return (
     <>
       <button type="button" className="rabbit" onClick={onClick} aria-label="rabbit">
-        <img key={hop} className={hop ? 'rabbit__img is-hop' : 'rabbit__img'} src={rabbit} width="9" height="13" alt="" draggable="false" />
+        <SvgIcon key={hop} icon={icons.rabbit} className={hop ? 'rabbit__img is-hop' : 'rabbit__img'} />
       </button>
       {rain && <Rain onDone={() => setRain(false)} />}
     </>
