@@ -14,7 +14,7 @@ npm run build    # сборка в папку dist
 
 Всё в `src/data.js`:
 - `TELEGRAM_URL` — пока пусто (заглушка), впиши ссылку
-- `projects[0].url` — ссылка на Figma проекта DISK (сейчас пусто, кнопка GO TO PROJECT у него ничего не открывает)
+- `BEHANCE_URL` — ссылка для блока BEHANCE (пока заглушка)
 - `EMAIL`, `BIRTH_DATE` — почта и дата рождения для счётчика возраста
 
 Начальное состояние окон: `DESKTOP_OPEN` и `MOBILE_OPEN` в `src/App.jsx`.

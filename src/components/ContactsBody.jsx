@@ -5,12 +5,12 @@ import telegram from '../assets/contacts/telegram.mp4';
 import behance from '../assets/contacts/behance.mp4';
 import mail from '../assets/contacts/mail.mp4';
 
-// Блоки контактов — анимированные ролики 251×77 (макет в 2x: 502×154).
+// Блоки контактов — анимированные ролики 124×38 (исходники 502×154).
 // Если ссылка пустая, блок остаётся заглушкой и ничего не открывает.
 const BLOCKS = [
   { id: 'telegram', label: 'Telegram', video: telegram, href: TELEGRAM_URL },
-  { id: 'behance', label: 'Behance', video: behance, href: BEHANCE_URL },
   { id: 'mail', label: 'Mail', video: mail, href: `mailto:${EMAIL}` },
+  { id: 'behance', label: 'Behance', video: behance, href: BEHANCE_URL },
 ];
 
 function Block({ label, video, href }) {
@@ -41,8 +41,8 @@ function Block({ label, video, href }) {
       <video
         ref={ref}
         src={video}
-        width="251"
-        height="77"
+        width="124"
+        height="38"
         autoPlay
         muted
         loop

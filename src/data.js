@@ -33,7 +33,6 @@ const meta = (year) => [
 ];
 
 // Порядок как в списке макета: сверху вниз 04, 03, 02, 01.
-// url — ссылка на Figma проекта (в новом макете кнопки GO TO PROJECT нет, поле оставлено).
 export const projects = [
   {
     id: 'shelf',
@@ -51,7 +50,6 @@ export const projects = [
     ],
     notes: ['> We ended up with an app that makes wishlists feel tangible.', '> Next: More detailed shelf settings'],
     ascii: ASCII.shelf,
-    url: 'https://www.figma.com/design/tvGz44oqfGTa7KjY7KDfcl/Shelf',
   },
   {
     id: 'disk',
@@ -68,7 +66,6 @@ export const projects = [
     ],
     notes: ['> We ended up with a player that’s recognizable from the first screen.', '> Next: PLAYLISTS.'],
     ascii: ASCII.disk,
-    url: '', // TODO: ссылка на Figma-файл DISK
   },
   {
     id: 'ctd',
@@ -85,7 +82,6 @@ export const projects = [
     ],
     notes: ['> We ended up with a game UI that reads fast in combat and menus.', '> Next: ANIMATIONS & SOUND.'],
     ascii: ASCII.ctd,
-    url: '', // TODO: ссылка на Figma проекта
   },
   {
     id: 'inmypocket',
@@ -106,7 +102,6 @@ export const projects = [
       '> Next: Adding bank cards',
     ],
     ascii: ASCII.inmypocket,
-    url: 'https://www.figma.com/design/wZA3B3wxghggm5WXvTV3j2/InMyPocket',
   },
   {
     id: 'lite',
@@ -124,6 +119,5 @@ export const projects = [
     ],
     notes: ['> We ended up with an app where everything about the plan is visible on one screen.', '> Next: There’s nothing in the plans yet.'],
     ascii: ASCII.lite,
-    url: 'https://www.figma.com/design/M7GP4DZE59G1sXCK3TZall/LITE-mini',
   },
 ];

@@ -102,6 +102,7 @@ canvas {
   align-items: center;
   margin-top: 8px;
   font-size: 13px;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: #2f2f2f;
   white-space: nowrap;
@@ -375,15 +376,14 @@ canvas {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 4px;
-  padding: 4px;
+  gap: 2px;
 }
 
 .cblock {
   display: block;
   flex: none;
-  width: 251px;
-  height: 77px;
+  width: 124px;
+  height: 38px;
   line-height: 0;
   cursor: pointer;
 }
@@ -616,7 +616,7 @@ canvas {
   display: inline-flex;
   align-items: center;
   margin: -4px 0 -4px 0;
-  padding: 4px 8px 4px 2px;
+  padding: 4px 8px 4px 5px;
   line-height: 0;
   cursor: pointer;
   pointer-events: auto;

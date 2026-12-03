@@ -13,16 +13,15 @@ import { icons } from './icons.js';
 import TvIntro from './components/TvIntro.jsx';
 
 
-// Блоки контактов 251×77 лежат в автолэйауте: окно можно сужать (блоки переходят вниз),
-// но нельзя делать шире, чем нужно для трёх блоков в ряд.
-const BLOCK_W = 251;
-const BLOCK_H = 77;
-const BLOCK_GAP = 4;
-const BODY_PAD = 4;
-const contactsWidth = (cols) => 10 + 2 * BODY_PAD + cols * BLOCK_W + (cols - 1) * BLOCK_GAP;
+// Блоки контактов 124×38 лежат в автолэйауте: окно можно сужать (блоки переходят вниз),
+// но нельзя делать шире, чем нужно для двух блоков в ряд (как во Frame 155).
+const BLOCK_W = 124;
+const BLOCK_H = 38;
+const BLOCK_GAP = 2;
+const contactsWidth = (cols) => 10 + cols * BLOCK_W + (cols - 1) * BLOCK_GAP;
 const contactsHeight = (cols) => {
   const rows = Math.ceil(3 / cols);
-  return 10 + 34 + 3 + 2 * BODY_PAD + rows * BLOCK_H + (rows - 1) * BLOCK_GAP;
+  return 10 + 34 + 3 + rows * BLOCK_H + (rows - 1) * BLOCK_GAP;
 };
 
 const WINDOWS = {
@@ -46,7 +45,7 @@ const MIN = {
 
 // максимальные размеры (если не указано — до размера экрана)
 const MAX = {
-  contacts: { w: contactsWidth(3) },
+  contacts: { w: contactsWidth(2) },
 };
 
 const DESKTOP_OPEN = { about: true, contacts: true, projects: true };
@@ -69,7 +68,7 @@ function randomLayout() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const M = 16;
-  const cols = 1 + Math.floor(Math.random() * 3);
+  const cols = 1 + Math.floor(Math.random() * 2);
   const size = {
     about: { w: Math.round(Math.min(rnd(560, 820), vw - 2 * M)), h: Math.round(Math.min(rnd(350, 520), vh - 2 * M)) },
     projects: { w: Math.round(Math.min(rnd(430, 640), vw - 2 * M)), h: Math.round(Math.min(rnd(360, 560), vh - 2 * M)) },
