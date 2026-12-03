@@ -926,3 +926,26 @@ canvas {
     animation: none;
   }
 }
+
+/* ---------- телефон: колонка окон не перехватывает нажатия, блоки контактов в одну линию ---------- */
+
+.stack {
+  pointer-events: none;
+}
+
+.stack .win {
+  pointer-events: auto;
+}
+
+.stack .cblock {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: 124 / 38;
+}
+
+[data-mode='mobile'] .rabbit {
+  padding: 10px 12px 10px 6px;
+  margin: -10px 0;
+}
