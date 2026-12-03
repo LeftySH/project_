@@ -9,11 +9,16 @@ const FPS = 30;
 const NOISE_T = 0.28; // секунд помех на чёрном экране до включения
 const HOLD = 0.12; // секунд белого экрана перед растворением
 
-export default function TvIntro({ onDone }) {
+export default function TvIntro({ onDone, onReveal }) {
   const canvas = useRef(null);
   const [fading, setFading] = useState(false);
   const [tvDone, setTvDone] = useState(false);
   const [fxDone, setFxDone] = useState(false);
+
+  useEffect(() => {
+    if (fading) onReveal?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fading]);
 
   useEffect(() => {
     if (tvDone && fxDone) onDone();
