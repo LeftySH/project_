@@ -37,8 +37,8 @@ export default function AboutBody() {
       </p>
 
       <div className="about__skills">
-        <Skill name="Figma" level={4} />
-        <Skill name="HTML & CSS" level={3} />
+        <Skill name="Figma" level={5} />
+        <Skill name="HTML & CSS" level={4} />
       </div>
     </div>
     </ScrollArea>

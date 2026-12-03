@@ -13,14 +13,22 @@ import { icons } from './icons.js';
 import TvIntro from './components/TvIntro.jsx';
 
 
-// Размеры и положение окон взяты из макета 1920x1080 (Frame 155)
-const DESIGN_W = 1920;
-const DESIGN_H = 1080;
+// Блоки контактов 251×77 лежат в автолэйауте: окно можно сужать (блоки переходят вниз),
+// но нельзя делать шире, чем нужно для трёх блоков в ряд.
+const BLOCK_W = 251;
+const BLOCK_H = 77;
+const BLOCK_GAP = 4;
+const BODY_PAD = 4;
+const contactsWidth = (cols) => 10 + 2 * BODY_PAD + cols * BLOCK_W + (cols - 1) * BLOCK_GAP;
+const contactsHeight = (cols) => {
+  const rows = Math.ceil(3 / cols);
+  return 10 + 34 + 3 + 2 * BODY_PAD + rows * BLOCK_H + (rows - 1) * BLOCK_GAP;
+};
 
 const WINDOWS = {
-  about: { title: 'ABOUT ME', x: 590, y: 589, w: 740, h: 460 },
-  contacts: { title: 'CONTACTS', x: 390, y: 908, w: 292, h: 81 },
-  projects: { title: 'MY PROJECTS', x: 1254, y: 106, w: 529, h: 438 },
+  about: { title: 'ABOUT ME' },
+  contacts: { title: 'CONTACTS' },
+  projects: { title: 'MY PROJECTS' },
 };
 
 const ICONS = {
@@ -32,8 +40,13 @@ const ICONS = {
 // минимальные размеры окон при изменении размера
 const MIN = {
   about: { w: 300, h: 160 },
-  contacts: { w: 200, h: 70 },
+  contacts: { w: contactsWidth(1), h: 0 },
   projects: { w: 320, h: 200 },
+};
+
+// максимальные размеры (если не указано — до размера экрана)
+const MAX = {
+  contacts: { w: contactsWidth(3) },
 };
 
 const DESKTOP_OPEN = { about: true, contacts: true, projects: true };
@@ -42,17 +55,51 @@ const MOBILE_MQ = '(min-width: 768px)';
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), Math.max(min, max));
 
-function startPositions() {
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+const overlap = (a, b) => {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
+};
+
+// При каждом запуске окна получают случайные размеры и места: стараемся,
+// чтобы они не накрывали друг друга, иконки и надпись по центру.
+function randomLayout() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const out = {};
-  for (const [id, d] of Object.entries(WINDOWS)) {
-    out[id] = {
-      x: clamp(Math.round((d.x * vw) / DESIGN_W), 0, vw - d.w),
-      y: clamp(Math.round((d.y * vh) / DESIGN_H), 0, vh - d.h),
-    };
+  const M = 16;
+  const cols = 1 + Math.floor(Math.random() * 3);
+  const size = {
+    about: { w: Math.round(Math.min(rnd(560, 820), vw - 2 * M)), h: Math.round(Math.min(rnd(350, 520), vh - 2 * M)) },
+    projects: { w: Math.round(Math.min(rnd(430, 640), vw - 2 * M)), h: Math.round(Math.min(rnd(360, 560), vh - 2 * M)) },
+    contacts: { w: Math.min(contactsWidth(cols), vw - 2 * M), h: null },
+  };
+  const height = { about: size.about.h, projects: size.projects.h, contacts: contactsHeight(cols) };
+  const avoid = [
+    { x: 30, y: 30, w: 400, h: 140, k: 4 },
+    { x: vw / 2 - 130, y: vh * 0.47 - 10, w: 260, h: 75, k: 1.5 },
+  ];
+  const placed = [];
+  const pos = {};
+  for (const id of ['projects', 'about', 'contacts']) {
+    const w = size[id].w;
+    const h = height[id];
+    let best = null;
+    for (let t = 0; t < 80; t++) {
+      const x = Math.round(rnd(M, Math.max(M, vw - w - M)));
+      const y = Math.round(rnd(M, Math.max(M, vh - h - M)));
+      const r = { x, y, w, h };
+      const cost =
+        placed.reduce((sum, p) => sum + overlap(r, p), 0) +
+        avoid.reduce((sum, a) => sum + a.k * overlap(r, a), 0) +
+        Math.random() * 2000;
+      if (!best || cost < best.cost) best = { cost, x, y };
+    }
+    pos[id] = { x: best.x, y: best.y };
+    placed.push({ x: best.x, y: best.y, w, h });
   }
-  return out;
+  return { pos, size };
 }
 
 function startIconPositions() {
@@ -91,10 +138,13 @@ export default function App() {
   const isDesktop = useMedia(MOBILE_MQ);
 
   const [open, setOpen] = useState(() => (window.innerWidth >= 768 ? DESKTOP_OPEN : MOBILE_OPEN));
-  const [pos, setPos] = useState(startPositions);
-  const [size, setSize] = useState(() =>
-    Object.fromEntries(Object.entries(WINDOWS).map(([id, d]) => [id, { w: d.w, h: d.h }])),
-  );
+  const layout = useRef(null);
+  if (!layout.current) layout.current = randomLayout();
+  // pos хранит «желаемое» место окна; на экране оно только подрезается по размеру окна браузера,
+  // поэтому после F12 и изменения размера окна возвращаются на прежние места
+  const [pos, setPos] = useState(layout.current.pos);
+  const [size, setSize] = useState(layout.current.size);
+  const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
   const sizeRef = useRef(size);
   sizeRef.current = size;
   const [iconPos, setIconPos] = useState(startIconPositions);
@@ -131,22 +181,17 @@ export default function App() {
     setActive('about');
   }, [isDesktop]);
 
-  // не даём окнам уехать за экран при ресайзе
   useEffect(() => {
-    const onResize = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      setPos((p) => {
-        const n = {};
-        for (const id of Object.keys(p)) {
-          n[id] = { x: clamp(p[id].x, 100 - sizeRef.current[id].w, vw - 100), y: clamp(p[id].y, 0, vh - 40) };
-        }
-        return n;
-      });
-    };
+    const onResize = () => setVp({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  // где окно реально находится на экране
+  const shown = (id) => ({
+    x: clamp(pos[id].x, 100 - size[id].w, vp.w - 100),
+    y: clamp(pos[id].y, 0, vp.h - 40),
+  });
 
   const focus = useCallback((id) => {
     setAllActive(false);
@@ -169,6 +214,8 @@ export default function App() {
   const closeWin = useCallback(
     (id) => {
       setOpen((prev) => ({ ...prev, [id]: false }));
+      // закрыл папку проектов — история переходов забывается, при следующем открытии список с нуля
+      if (id === 'projects') setNav({ stack: ['list'], i: 0 });
     },
     [],
   );
@@ -183,7 +230,7 @@ export default function App() {
 
   const onBarPointerDown = (id) => (e) => {
     if (!isDesktop || e.button !== 0 || e.target.closest('button, a')) return;
-    const { x: ox, y: oy } = pos[id];
+    const { x: ox, y: oy } = shown(id);
     beginDrag(e, (dx, dy) => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -197,25 +244,27 @@ export default function App() {
   const onResizeDown = (id, dir) => (e) => {
     if (!isDesktop || e.button !== 0) return;
     e.preventDefault();
-    const start = { ...pos[id], ...size[id] };
+    const start = { ...shown(id), ...size[id] };
     const min = MIN[id];
+    const maxW = MAX[id]?.w ?? Infinity;
+    const vertical = id !== 'contacts'; // высота окна контактов считается по содержимому
     beginDrag(e, (dx, dy) => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       let { x, y, w, h } = start;
       if (dir.includes('e')) w = start.w + dx;
       if (dir.includes('w')) w = start.w - dx;
-      if (dir.includes('s')) h = start.h + dy;
-      if (dir.includes('n')) h = start.h - dy;
-      w = Math.min(Math.max(min.w, w), vw);
-      h = Math.min(Math.max(min.h, h), vh);
+      if (vertical && dir.includes('s')) h = start.h + dy;
+      if (vertical && dir.includes('n')) h = start.h - dy;
+      w = Math.min(Math.max(min.w, w), Math.min(vw, maxW));
+      if (vertical) h = Math.min(Math.max(min.h, h), vh);
       if (dir.includes('w')) x = start.x + start.w - w;
-      if (dir.includes('n')) y = start.y + start.h - h;
+      if (vertical && dir.includes('n')) y = start.y + start.h - h;
       if (y < 0) {
-        h += y;
+        if (vertical) h += y;
         y = 0;
       }
-      setSize((s) => ({ ...s, [id]: { w, h } }));
+      setSize((s) => ({ ...s, [id]: { w, h: vertical ? h : null } }));
       setPos((p) => ({ ...p, [id]: { x, y } }));
     });
   };
@@ -252,14 +301,14 @@ export default function App() {
     onActivate: () => focus(id),
     onClose: () => closeWin(id),
     onBarPointerDown: onBarPointerDown(id),
-    resizeDirs: isDesktop ? ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] : null,
+    resizeDirs: isDesktop ? (id === 'contacts' ? ['e', 'w'] : ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) : null,
     onResizeDown: (dir) => onResizeDown(id, dir),
     style: isDesktop
       ? {
-          left: pos[id].x,
-          top: pos[id].y,
+          left: shown(id).x,
+          top: shown(id).y,
           width: size[id].w,
-          height: size[id].h,
+          height: size[id].h ?? undefined,
           zIndex: 10 + order.indexOf(id),
         }
       : { zIndex: 10 + order.indexOf(id) },

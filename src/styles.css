@@ -98,6 +98,8 @@ canvas {
 }
 
 .brand__aka {
+  display: flex;
+  align-items: center;
   margin-top: 8px;
   font-size: 13px;
   line-height: 1;
@@ -123,7 +125,7 @@ canvas {
 }
 
 .icon.is-dim {
-  opacity: 0.65;
+  filter: brightness(0.62);
 }
 
 /* неактивное окно: рамка и заголовок светлеют снизу вверх, содержимое приглушено */
@@ -368,21 +370,34 @@ canvas {
 
 /* ---------- CONTACTS ---------- */
 
+/* автолэйаут: блоки в ряд, при сужении окна переходят вниз */
 .contacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 20px;
-  padding: 8px 9px;
-  font-size: 12px;
-  line-height: 19px;
-  text-transform: uppercase;
+  align-content: flex-start;
+  gap: 4px;
+  padding: 4px;
 }
 
-.contacts a {
-  color: #d6d6d6;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
+.cblock {
+  display: block;
+  flex: none;
+  width: 251px;
+  height: 77px;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.cblock video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cblock:focus-visible {
+  outline: 1px dashed var(--light);
+  outline-offset: -3px;
 }
 
 /* ---------- MY PROJECTS (по Frame 146) ---------- */
@@ -408,7 +423,7 @@ canvas {
   justify-content: space-between;
   align-items: center;
   height: 24px;
-  padding: 0 38px 0 58px;
+  padding: 0 38px 0 48px;
   font-size: 13px;
   line-height: 1;
   text-transform: uppercase;
@@ -446,6 +461,12 @@ canvas {
 }
 
 .prow__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-bottom: 3px; /* чтобы подчёркивание «_» не обрезалось */
+  margin-bottom: -3px;
   font-size: 13px;
   line-height: 10px;
   color: var(--light);
@@ -592,11 +613,11 @@ canvas {
 /* ---------- кролик и кроличий дождь ---------- */
 
 .rabbit {
-  display: inline-block;
-  margin-left: 1px;
-  padding: 6px 7px 6px 1px;
+  display: inline-flex;
+  align-items: center;
+  margin: -4px 0 -4px 0;
+  padding: 4px 8px 4px 2px;
   line-height: 0;
-  vertical-align: -6px;
   cursor: pointer;
   pointer-events: auto;
 }
@@ -604,7 +625,6 @@ canvas {
 .rabbit__img {
   display: block;
 }
-
 
 .rabbit__img.is-hop {
   animation: rabbit-hop 0.28s ease-out;

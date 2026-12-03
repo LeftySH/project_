@@ -1,4 +1,5 @@
 import AsciiSpin from './AsciiSpin.jsx';
+import { SHOW_ASCII } from '../data.js';
 import ScrollArea from './ScrollArea.jsx';
 
 const Cmd = ({ children }) => <p className="pj__cmd">$ {children}</p>;
@@ -54,7 +55,7 @@ export default function ProjectBody({ project: p }) {
           </div>
         </div>
 
-        <AsciiSpin lines={p.ascii} />
+        {SHOW_ASCII && p.ascii.length > 0 && <AsciiSpin lines={p.ascii} />}
       </article>
     </ScrollArea>
   );

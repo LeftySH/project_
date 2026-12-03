@@ -2,10 +2,12 @@ import disk from './assets/covers/disk.webp';
 import shelf from './assets/covers/shelf.webp';
 import lite from './assets/covers/lite.webp';
 import inmypocket from './assets/covers/inmypocket.webp';
+import ctd from './assets/covers/ctd.webp';
 import disk3 from './assets/screens/disk.webp';
 import shelf3 from './assets/screens/shelf.webp';
 import lite3 from './assets/screens/lite.webp';
 import inmypocket3 from './assets/screens/inmypocket.webp';
+import ctd3 from './assets/screens/ctd.webp';
 import { ASCII } from './ascii.js';
 
 // Дата рождения для живого счётчика возраста (Новосибирск, UTC+7)
@@ -15,6 +17,12 @@ export const EMAIL = 'leftyshplay1987@gmail.com';
 
 // Заглушка: пока пусто, ссылка ничего не открывает. Впиши сюда адрес, когда будет.
 export const TELEGRAM_URL = '';
+
+// То же для Behance: пока заглушка.
+export const BEHANCE_URL = '';
+
+// ASCII-арты временно скрыты (поставь true, чтобы вернуть)
+export const SHOW_ASCII = false;
 
 const meta = (year) => [
   ['type', 'personal project'],
@@ -29,7 +37,7 @@ const meta = (year) => [
 export const projects = [
   {
     id: 'shelf',
-    file: '04_SHELF.txt',
+    file: '05_SHELF.txt',
     year: 2026,
     tag: 'UI/UX',
     cover: shelf,
@@ -47,7 +55,7 @@ export const projects = [
   },
   {
     id: 'disk',
-    file: '03_DISK.txt',
+    file: '04_DISK.txt',
     year: 2026,
     tag: 'UI/UX',
     cover: disk,
@@ -61,6 +69,23 @@ export const projects = [
     notes: ['> We ended up with a player that’s recognizable from the first screen.', '> Next: PLAYLISTS.'],
     ascii: ASCII.disk,
     url: '', // TODO: ссылка на Figma-файл DISK
+  },
+  {
+    id: 'ctd',
+    file: '03_Cats:Tower Defense.txt',
+    year: 2025,
+    tag: 'UI/UX',
+    cover: ctd,
+    screens: ctd3,
+    dir: 'Cats:Tower Defense',
+    heading: 'CATS: TOWER DEFENSE — a mobile TD game',
+    meta: meta(2025),
+    idea: [
+      'A tower defense game featuring cats, card mechanics, and multiple game modes. The main focus is a dark interface with neon accents, clear card grids, and intuitive navigation so players can quickly build a deck, level up rewards, and switch between battles and the shop.',
+    ],
+    notes: ['> We ended up with a game UI that reads fast in combat and menus.', '> Next: ANIMATIONS & SOUND.'],
+    ascii: ASCII.ctd,
+    url: '', // TODO: ссылка на Figma проекта
   },
   {
     id: 'inmypocket',
