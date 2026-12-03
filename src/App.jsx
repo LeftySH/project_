@@ -13,8 +13,8 @@ import { icons } from './icons.js';
 import TvIntro from './components/TvIntro.jsx';
 
 
-// Блоки контактов 124×38 лежат в автолэйауте: окно можно сужать (блоки переходят вниз)
-// и расширять только до трёх блоков в один ряд.
+// Блоки контактов 124×38 лежат в автолэйауте: окно можно сужать (блоки переходят вниз),
+// но нельзя делать шире, чем нужно для двух блоков в ряд (как во Frame 155).
 const BLOCK_W = 124;
 const BLOCK_H = 38;
 const BLOCK_GAP = 2;
@@ -45,7 +45,7 @@ const MIN = {
 
 // максимальные размеры (если не указано — до размера экрана)
 const MAX = {
-  contacts: { w: contactsWidth(3) },
+  contacts: { w: contactsWidth(2) },
 };
 
 const DESKTOP_OPEN = { about: true, contacts: true, projects: true };
@@ -68,7 +68,7 @@ function randomLayout() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const M = 16;
-  const cols = 1 + Math.floor(Math.random() * 3);
+  const cols = 1 + Math.floor(Math.random() * 2);
   const size = {
     about: { w: Math.round(Math.min(rnd(560, 820), vw - 2 * M)), h: Math.round(Math.min(rnd(350, 520), vh - 2 * M)) },
     projects: { w: Math.round(Math.min(rnd(430, 640), vw - 2 * M)), h: Math.round(Math.min(rnd(360, 560), vh - 2 * M)) },
@@ -157,8 +157,6 @@ export default function App() {
   const suppressClick = useRef(false);
   // заставка не показывается, если в системе включено «уменьшить анимацию»
   const [intro, setIntro] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  // окна начинают появляться, когда заставка растворяется
-  const [booted, setBooted] = useState(!intro);
 
   const view = nav.stack[nav.i];
   const current = projects.find((p) => p.id === view);
@@ -321,11 +319,10 @@ export default function App() {
 
   return (
     <>
-    {intro && <TvIntro onReveal={() => setBooted(true)} onDone={() => setIntro(false)} />}
+    {intro && <TvIntro onDone={() => setIntro(false)} />}
     <main
       className="desktop"
       data-mode={isDesktop ? 'desktop' : 'mobile'}
-      data-boot={booted ? 'on' : 'off'}
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) setAllActive(true);
       }}

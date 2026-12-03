@@ -69,7 +69,7 @@ export const projects = [
   },
   {
     id: 'ctd',
-    file: '03_Cats:Tower Defense.txt',
+    file: '03_CATS_TOWER_DEFENSE.txt',
     year: 2025,
     tag: 'UI/UX',
     cover: ctd,

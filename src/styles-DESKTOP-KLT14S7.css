@@ -1,0 +1,928 @@
+:root {
+  --bg: #0b0b0b;
+  --ink: #0d0d0d;
+  --text: #bebebe;
+  --light: #e1e1e1;
+  --green: #1adb5a;
+  --grid: 49.23px;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: #000;
+  color: var(--text);
+  font-family: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+}
+
+html,
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+::selection {
+  background: transparent;
+}
+
+button,
+a {
+  font: inherit;
+  color: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+img,
+svg,
+canvas {
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ---------- рабочий стол ---------- */
+
+.desktop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, transparent calc(100% - 2px), rgba(255, 255, 255, 0.022) 0),
+    linear-gradient(to bottom, transparent calc(100% - 2px), rgba(255, 255, 255, 0.022) 0),
+    var(--noise);
+  background-size: var(--grid) var(--grid), var(--grid) var(--grid), 200px 200px;
+}
+
+.brand {
+  position: absolute;
+  left: calc(50% - 2px);
+  top: 47.1%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.brand__title {
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.09em;
+  color: #d8d8d8;
+  white-space: nowrap;
+}
+
+.brand__aka {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: #232323;
+  white-space: nowrap;
+}
+
+/* ---------- иконки ---------- */
+
+.icon {
+  position: absolute;
+  z-index: 2;
+  line-height: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon canvas,
+.win__btn canvas,
+.prow canvas {
+  display: block;
+}
+
+.icon.is-dim {
+  filter: brightness(0.62);
+}
+
+/* неактивное окно: рамка и заголовок светлеют снизу вверх, содержимое приглушено */
+.win.is-dim {
+  border-image: linear-gradient(#898989, #d7d7d7) 1;
+}
+
+.win.is-dim .win__bar {
+  background: linear-gradient(#828282, #8e8e8e);
+}
+
+.win.is-dim .win__body {
+  opacity: 0.72;
+}
+
+.icon:focus-visible,
+.prow:focus-visible,
+.contacts a:focus-visible {
+  outline: 1px dashed var(--light);
+  outline-offset: 2px;
+}
+
+/* ---------- окна ---------- */
+
+.win {
+  animation: term-open 0.5s steps(14, end) backwards;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-image: linear-gradient(#d7d7d7, #787878) 1;
+  background: var(--noise), var(--bg);
+  background-size: 200px 200px, auto;
+}
+
+.win__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 8px 0 9px;
+  background: linear-gradient(#d7d7d7, #cfcfcf);
+  color: var(--ink);
+  touch-action: none;
+  user-select: none;
+}
+
+[data-mode='desktop'] .win__bar {
+  cursor: grab;
+}
+
+.win__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14.6px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.012em;
+  white-space: nowrap;
+}
+
+.win__tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.win__btn {
+  display: block;
+  line-height: 0;
+  cursor: pointer;
+}
+
+
+.win__btn:focus-visible {
+  outline: 1px dashed var(--ink);
+  outline-offset: 1px;
+}
+
+.win__body {
+  flex: 1;
+  min-height: 0;
+  margin-top: 3px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- область с прокруткой и ползунок ---------- */
+
+.sa {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.sa__view {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.sa__view::-webkit-scrollbar {
+  display: none;
+}
+
+.sa__view:focus-visible {
+  outline: 1px dashed var(--light);
+  outline-offset: -2px;
+}
+
+.sb {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 25px;
+  padding: 1px;
+  border: 2px solid #e1e1e1;
+  background: #0d0d0d;
+  user-select: none;
+  touch-action: none;
+}
+
+.sb__btn {
+  position: relative;
+  flex: none;
+  height: 19px;
+  background: #e1e1e1;
+  cursor: pointer;
+}
+
+.sb__btn::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-left: 1.4px solid #0d0d0d;
+  border-top: 1.4px solid #0d0d0d;
+  transform: translate(-50%, -30%) rotate(45deg);
+}
+
+.sb__btn--down::before {
+  transform: translate(-50%, -70%) rotate(225deg);
+}
+
+.sb__track {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: repeating-conic-gradient(#595959 0 25%, #101010 0 50%) 0 0 / 4px 4px;
+}
+
+.sb__thumb {
+  --th: max(24px, calc(var(--ratio) * 100%));
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--th);
+  top: calc(var(--pos) * (100% - var(--th)));
+  border-top: 1px solid #858585;
+  background: repeating-linear-gradient(to bottom, #fff 0 12px, #858585 12px 14px);
+  cursor: grab;
+}
+
+/* ---------- ABOUT ME ---------- */
+
+.about {
+  padding: 13px 12px;
+  font-size: 13px;
+  line-height: 19px;
+  text-transform: uppercase;
+}
+
+.about__name {
+  color: #cbcbcb;
+}
+
+.about__age {
+  color: var(--green);
+}
+
+.about__place {
+  color: #5a5a5a;
+}
+
+.about__p {
+  margin-top: 11px;
+  color: var(--text);
+}
+
+.about__name + .about__age + .about__place + .about__p {
+  margin-top: 13px;
+}
+
+.about__skills {
+  margin-top: 11px;
+  line-height: 18px;
+  color: #a5a5a5;
+}
+
+.skill__n {
+  color: #4c4c4c;
+}
+
+.skill__bar {
+  display: inline-flex;
+  margin-left: 2px;
+  vertical-align: -2px;
+}
+
+.skill__bar i {
+  width: 8px;
+  height: 13px;
+  background: #a5a5a5;
+}
+
+.skill__bar i.is-empty {
+  background: repeating-conic-gradient(#6a6a6a 0 25%, #202020 0 50%) 0 0 / 2px 2px;
+}
+
+.cursor {
+  display: inline-block;
+  width: 9px;
+  height: 14px;
+  margin-left: 1px;
+  background: #b3b3b3;
+  vertical-align: -3px;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- CONTACTS ---------- */
+
+/* автолэйаут: блоки в ряд, при сужении окна переходят вниз */
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2px;
+}
+
+.cblock {
+  display: block;
+  flex: none;
+  width: 124px;
+  height: 38px;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.cblock video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cblock:focus-visible {
+  outline: 1px dashed var(--light);
+  outline-offset: -3px;
+}
+
+/* ---------- MY PROJECTS (по Frame 146) ---------- */
+
+.win--projects .win__body {
+  margin-top: 0;
+}
+
+.win--projects .win__bar {
+  height: 36px;
+}
+
+.plist {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.plist__head {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 24px;
+  padding: 0 38px 0 48px;
+  font-size: 13px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--light);
+  background: repeating-conic-gradient(#383838 0 25%, #0e0e0e 0 50%) 0 0 / 4px 4px;
+  border: 2px solid #e1e1e1;
+  border-top: 0;
+}
+
+.plist__rows {
+  list-style: none;
+  padding-top: 9px;
+}
+
+.prow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  padding: 0 15px 0 9px;
+  text-align: left;
+}
+
+.prow canvas {
+  flex: none;
+}
+
+.prow__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding-top: 9px;
+}
+
+.prow__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-bottom: 3px; /* чтобы подчёркивание «_» не обрезалось */
+  margin-bottom: -3px;
+  font-size: 13px;
+  line-height: 10px;
+  color: var(--light);
+}
+
+.prow__tag {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 10px;
+  color: #636363;
+}
+
+.prow__year {
+  margin-left: auto;
+  padding-top: 9px;
+  font-size: 13px;
+  line-height: 10px;
+  color: var(--light);
+}
+
+.prow.is-sel .prow__name {
+  margin-top: -4px;
+  padding: 4px;
+  background: var(--light);
+  color: var(--ink);
+}
+
+/* ---------- страница проекта (терминал) ---------- */
+
+.win__crumb {
+  font-weight: 700;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.win__crumb:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.win__sep {
+  white-space: pre;
+}
+
+.pj {
+  padding-right: 3px;
+  padding-bottom: 12px;
+  font-size: 13px;
+  line-height: 15px;
+}
+
+.pj__cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--bg);
+}
+
+.pj__text {
+  padding: 10px 9px 0;
+  margin-top: 3px;
+}
+
+.pj__text > * + * {
+  margin-top: 13px;
+}
+
+.pj__cmd {
+  color: var(--light);
+  white-space: nowrap;
+}
+
+/* [DONE] — единственный зелёный элемент на странице проекта */
+.pj__done {
+  color: var(--green);
+}
+
+.pj__box {
+  text-align: center;
+}
+
+.pj__rule {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 9px;
+  color: #5d5d5d;
+}
+
+.pj__title {
+  display: block;
+  margin: 5px 18px;
+  font-weight: 400;
+  color: var(--light);
+}
+
+.pj__meta {
+  padding: 0 27px 0 9px;
+  white-space: pre;
+  color: #a5a5a5;
+}
+
+.pj__idea,
+.pj__notes {
+  padding: 0 27px 0 9px;
+}
+
+.pj__idea {
+  color: var(--text);
+}
+
+.pj__idea p + p {
+  margin-top: 15px;
+}
+
+.pj__notes {
+  color: #8a8a8a;
+}
+
+.pj__screens {
+  display: block;
+  width: calc(100% + 9px);
+  height: auto;
+}
+
+/* вращающийся ASCII-арт — строго по центру окна */
+.ascii {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.ascii__art {
+  font-family: inherit;
+  font-size: 8px;
+  line-height: 11px;
+  white-space: pre;
+  text-align: center;
+  color: #bebebe;
+}
+
+/* ---------- кролик и кроличий дождь ---------- */
+
+.rabbit {
+  display: inline-flex;
+  align-items: center;
+  margin: -4px 0 -4px 0;
+  padding: 4px 8px 4px 5px;
+  line-height: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.rabbit__img {
+  display: block;
+}
+
+.rabbit__img.is-hop {
+  animation: rabbit-hop 0.28s ease-out;
+}
+
+@keyframes rabbit-hop {
+  40% {
+    transform: translateY(-5px) rotate(-12deg);
+  }
+}
+
+.rain {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rain__r {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  width: var(--s);
+  height: auto;
+  animation: rain var(--d) cubic-bezier(0.32, 0.08, 0.7, 0.9) var(--w) both;
+}
+
+@keyframes rain {
+  from {
+    transform: translate(0, -14vh) rotate(0deg);
+  }
+  to {
+    transform: translate(var(--dx), 112vh) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain {
+    display: none;
+  }
+}
+
+/* ---------- телефон ---------- */
+
+[data-mode='mobile'] .icon--about {
+  left: 19.8%;
+  top: calc(env(safe-area-inset-top, 0px) + 36px);
+  transform: translateX(-50%);
+}
+
+[data-mode='mobile'] .icon--contacts {
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 36px);
+  transform: translateX(-50%);
+}
+
+[data-mode='mobile'] .icon--projects {
+  left: 80%;
+  top: calc(env(safe-area-inset-top, 0px) + 41px);
+  transform: translateX(-50%);
+}
+
+/* на телефоне заголовок чуть выше, как в макете */
+[data-mode='mobile'] .brand {
+  top: calc(47.1% - 4px);
+}
+
+/* окна лежат в одной колонке под иконками */
+.stack {
+  position: absolute;
+  z-index: 10;
+  left: 14px;
+  right: 14px;
+  top: calc(env(safe-area-inset-top, 0px) + 122px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stack .win {
+  position: relative;
+  width: auto;
+}
+
+.stack .win--about,
+.stack .win--contacts {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-top: auto;
+}
+
+.stack .win--projects {
+  flex: 1 1 0;
+  min-height: 150px;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+
+/* ---------- виньетка ---------- */
+
+.desktop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.34), transparent 15%, transparent 85%, rgba(0, 0, 0, 0.34)),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+.brand {
+  z-index: 1;
+}
+
+/* ---------- иконки в заголовке неактивного окна тоже приглушаются ---------- */
+
+.win.is-dim .win__tools {
+  filter: brightness(0.55);
+}
+
+.win__btn.is-off {
+  filter: brightness(0.4);
+  cursor: default;
+}
+
+/* ---------- изменение размера окон ---------- */
+
+.win__rs {
+  position: absolute;
+  z-index: 4;
+  touch-action: none;
+}
+
+.win__rs--n,
+.win__rs--s {
+  left: 12px;
+  right: 12px;
+  height: 7px;
+  cursor: ns-resize;
+}
+
+.win__rs--e,
+.win__rs--w {
+  top: 12px;
+  bottom: 12px;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+/* ручки перекрывают рамку окна (2px) */
+.win__rs--n { top: -2px; }
+.win__rs--s { bottom: -2px; }
+.win__rs--e { right: -2px; }
+.win__rs--w { left: -2px; }
+
+.win__rs--ne,
+.win__rs--nw,
+.win__rs--se,
+.win__rs--sw {
+  width: 16px;
+  height: 16px;
+}
+
+.win__rs--ne { top: -2px; right: -2px; cursor: nesw-resize; }
+.win__rs--sw { bottom: -2px; left: -2px; cursor: nesw-resize; }
+.win__rs--nw { top: -2px; left: -2px; cursor: nwse-resize; }
+.win__rs--se { bottom: -2px; right: -2px; cursor: nwse-resize; }
+
+
+/* ---------- заставка включения телевизора (поверх сайта) ---------- */
+
+.tv {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+  pointer-events: none;
+}
+
+.tv canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* белый экран растворяется и открывает сайт */
+.tv.is-fading {
+  animation: tv-fade 0.6s ease-out forwards;
+}
+
+@keyframes tv-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* после включения: строки развёртки и пара мерцаний */
+.tv-after {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 3px);
+  animation: tv-scan 1.3s ease-out forwards;
+}
+
+.tv-after::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: tv-flicker 1.3s steps(1, end) forwards;
+}
+
+@keyframes tv-scan {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tv-flicker {
+  0% {
+    opacity: 0.1;
+  }
+  9% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.07;
+  }
+  22% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* активное окно проектов — плоская светлая рамка и заголовок, как во Frame 146 */
+.win--projects:not(.is-dim) {
+  border-image: none;
+  border-color: #e1e1e1;
+}
+
+.win--projects:not(.is-dim) .win__bar {
+  background: #e1e1e1;
+}
+
+/* ---------- появление окон как в терминале: строки проявляются сверху вниз, заголовок печатается ---------- */
+
+.win__title {
+  animation: term-type 0.5s steps(16, end) 0.1s backwards;
+}
+
+/* пока идёт заставка включения, окна скрыты и начинают появляться, когда она растворяется */
+.desktop[data-boot='off'] .win {
+  animation: none;
+  visibility: hidden;
+}
+
+@keyframes term-open {
+  from {
+    clip-path: inset(0 0 100% 0);
+    filter: brightness(2);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes term-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win,
+  .win__title {
+    animation: none;
+  }
+}

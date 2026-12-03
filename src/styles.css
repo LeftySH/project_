@@ -102,9 +102,9 @@ canvas {
   align-items: center;
   margin-top: 8px;
   font-size: 13px;
-  font-weight: 500;
+  letter-spacing: -0.03em;
   line-height: 1;
-  color: #232323;
+  color: #2f2f2f;
   white-space: nowrap;
 }
 
@@ -152,7 +152,6 @@ canvas {
 /* ---------- окна ---------- */
 
 .win {
-  animation: term-open 0.5s steps(14, end) backwards;
   position: absolute;
   display: flex;
   flex-direction: column;
@@ -886,43 +885,4 @@ canvas {
 
 .win--projects:not(.is-dim) .win__bar {
   background: #e1e1e1;
-}
-
-/* ---------- появление окон как в терминале: строки проявляются сверху вниз, заголовок печатается ---------- */
-
-.win__title {
-  animation: term-type 0.5s steps(16, end) 0.1s backwards;
-}
-
-/* пока идёт заставка включения, окна скрыты и начинают появляться, когда она растворяется */
-.desktop[data-boot='off'] .win {
-  animation: none;
-  visibility: hidden;
-}
-
-@keyframes term-open {
-  from {
-    clip-path: inset(0 0 100% 0);
-    filter: brightness(2);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    filter: brightness(1);
-  }
-}
-
-@keyframes term-type {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .win,
-  .win__title {
-    animation: none;
-  }
 }
